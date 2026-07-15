@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MMU Direct Voting System — Demo</title>
+<style>
+  :root {
+    --navy: #0b2e5c;
+    --navy-deep: #071f40;
+    --gold: #b8862b;
+    --paper: #f6f4ee;
+    --ink: #1c2330;
+    --muted: #5d6678;
+    --line: #d9d4c6;
+    --ok: #1e6b3e;
+    --err: #a32c2c;
+    --card: #ffffff;
+    --radius: 4px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Georgia", "Times New Roman", serif;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .sans { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+  header.masthead {
+    background: var(--navy);
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--gold);
+  }
+  header.masthead .seal {
+    width: 36px; height: 36px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 0.9rem; color: var(--gold);
+    flex-shrink: 0;
+  }
+  header.masthead .titles { display: flex; align-items: center; gap: 12px; }
+  header.masthead h1 { font-size: 1.15rem; margin: 0; font-weight: 600; letter-spacing: 0.3px; }
+  header.masthead .tagline { font-size: 0.75rem; color: #cdd7e8; margin: 0; font-family: -apple-system, sans-serif; }
+  nav.subnav {
+    background: var(--navy-deep);
+    padding: 8px 28px;
+    display: flex;
+    gap: 6px;
+    font-family: -apple-system, sans-serif;
+    font-size: 0.85rem;
+  }
+  nav.subnav button {
+    background: transparent;
+    border: none;
+    color: #b9c6dd;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+  nav.subnav button:hover { color: white; background: rgba(255,255,255,0.08); }
+  nav.subnav button.active { color: white; background: rgba(255,255,255,0.16); font-weight: 600; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 36px 20px 80px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 32px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card + .card { margin-top: 18px; }
+
+  h2 { font-size: 1.4rem; margin: 0 0 4px; color: var(--navy); }
+  .lede { font-family: -apple-system, sans-serif; color: var(--muted); font-size: 0.92rem; margin: 0 0 22px; line-height: 1.5; }
+
+  .field { margin-bottom: 16px; font-family: -apple-system, sans-serif; }
+  .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-family: -apple-system, sans-serif;
+  }
+  .field input:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 5px; font-family: -apple-system, sans-serif;}
+
+  button.primary {
+    font-family: -apple-system, sans-serif;
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.primary:hover:enabled { background: var(--navy-deep); }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary {
+    font-family: -apple-system, sans-serif;
+    background: transparent;
+    border: 1px solid var(--navy);
+    color: var(--navy);
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .error-box {
+    font-family: -apple-system, sans-serif;
+    background: #fbeaea;
+    border: 1px solid var(--err);
+    color: var(--err);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 0.88rem;
+    margin-top: 14px;
+  }
+  .info-box {
+    font-family: -apple-system, sans-serif;
+    background: #eaf2ec;
+    border: 1px solid var(--ok);
+    color: var(--ok);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 0.88rem;
+    margin-top: 14px;
+  }
+  .demo-note {
+    font-family: -apple-system, sans-serif;
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: #fbf8ef;
+    border: 1px dashed var(--gold);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    margin-top: 18px;
+    line-height: 1.5;
+  }
+
+  fieldset.position {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 18px 16px;
+    margin: 0 0 16px;
+  }
+  fieldset.position legend {
+    font-family: -apple-system, sans-serif;
+    font-weight: 700;
+    color: var(--navy);
+    padding: 0 6px;
+    font-size: 0.95rem;
+  }
+  .candidate-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: -apple-system, sans-serif;
+    padding: 7px 0;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .candidate-row input { accent-color: var(--navy); }
+  .manifesto { color: var(--muted); font-size: 0.85rem; }
+
+  .receipt-pill {
+    font-family: "Courier New", monospace;
+    background: #eef1f8;
+    border: 1px dashed var(--navy);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  table.results {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: -apple-system, sans-serif;
+    font-size: 0.88rem;
+    margin-top: 16px;
+  }
+  table.results th, table.results td {
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.results th { background: #f0ede3; }
+  table.results .winner { font-weight: 700; color: var(--ok); }
+
+  .audit-entry {
+    font-family: -apple-system, sans-serif;
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 0;
+    color: var(--muted);
+  }
+  .audit-entry code { color: var(--ink); }
+
+  .stat-row {
+    display: flex;
+    gap: 20px;
+    font-family: -apple-system, sans-serif;
+    margin-bottom: 18px;
+  }
+  .stat { flex: 1; background: #f0ede3; border-radius: var(--radius); padding: 14px; text-align: center; }
+  .stat .num { font-size: 1.6rem; font-weight: 700; color: var(--navy); display: block; }
+  .stat .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="titles">
+    <div class="seal">MMU</div>
+    <div>
+      <h1>Multimedia University Direct Voting System</h1>
+      <p class="tagline">Election Day Portal — Demo Build</p>
+    </div>
+  </div>
+  <div class="sans" id="clockBox" style="font-size:0.85rem;color:#cdd7e8;"></div>
+</header>
+
+<nav class="subnav sans" id="subnav">
+  <button data-view="login" class="active">Vote</button>
+  <button data-view="verify">Verify My Vote</button>
+  <button data-view="admin">Election Board</button>
+  <button data-view="about">How This Works</button>
+</nav>
+
+<main id="app"></main>
+
+<script>
+/* ============================================================
+   MMU Direct Voting System — Self-Contained Browser Demo
+   ------------------------------------------------------------
+   Re-implements, in plain JS, the exact logic specified in the
+   Laravel backend (see /backend) so the full flow can be
+   demonstrated without a server:
+     - Two-factor auth (reg number + OTP)            Section 2.4.2
+     - Single-use, hashed-style OTP                   Section 1.3 / 1.9
+     - "Encrypted" ballot (base64 obfuscation stand-in
+       for AES-256-CBC, decrypted only at tally time)  Section 1.3 / 1.9
+     - Receipt code + anonymous audit log             Section 2.4.4
+     - Access control by faculty/year                 Section 1.3
+     - Double-vote prevention                         Section 1.2
+     - Automated tallying after 18:00 cutoff           Section 1.9
+   All "database" state lives in an in-memory store (window.DB)
+   reset on page reload — this is a demo, not a persistence layer.
+   ============================================================ */
+
+// ---------- In-memory "database" ----------
+const DB = {
+  students: [
+    { id: 1, reg_number: "BUS-242-077/2022", full_name: "Joshua Misati", faculty: "FOBE", year: 3, eligible: true },
+    { id: 2, reg_number: "BUS-242-008/2023", full_name: "Mwadime Kihwa", faculty: "CIT", year: 2, eligible: true },
+    { id: 3, reg_number: "BUS-242-065/2023", full_name: "Cherise Onyango", faculty: "FAMECO", year: 2, eligible: true },
+  ],
+  // Demo OTPs are fixed and shown on screen — in production these are
+  // random 6-digit codes emailed + printed, never displayed in-app.
+  votingCodes: { 1: { code: "111111", used: false }, 2: { code: "222222", used: false }, 3: { code: "333333", used: false } },
+  positions: [
+    { id: 1, title: "Chairperson", scope: "university", candidates: [
+        { id: 101, name: "Aisha Mohammed", manifesto: "Transparency & student welfare" },
+        { id: 102, name: "Brian Otieno", manifesto: "Affordable fees & better hostels" } ] },
+    { id: 2, title: "Secretary General", scope: "university", candidates: [
+        { id: 201, name: "Faith Wanjiru", manifesto: "Stronger faculty-admin liaison" },
+        { id: 202, name: "Kevin Mutiso", manifesto: "Digital services for every student" } ] },
+    { id: 3, title: "FOBE Representative", scope: "faculty", scopeValue: "FOBE", candidates: [
+        { id: 301, name: "FOBE Candidate A" }, { id: 302, name: "FOBE Candidate B" } ] },
+    { id: 4, title: "CIT Representative", scope: "faculty", scopeValue: "CIT", candidates: [
+        { id: 401, name: "CIT Candidate A" }, { id: 402, name: "CIT Candidate B" } ] },
+    { id: 5, title: "FAMECO Representative", scope: "faculty", scopeValue: "FAMECO", candidates: [
+        { id: 501, name: "FAMECO Candidate A" }, { id: 502, name: "FAMECO Candidate B" } ] },
+    { id: 6, title: "Year 2 Representative", scope: "year", scopeValue: 2, candidates: [
+        { id: 601, name: "Year 2 Candidate A" }, { id: 602, name: "Year 2 Candidate B" } ] },
+    { id: 7, title: "Year 3 Representative", scope: "year", scopeValue: 3, candidates: [
+        { id: 701, name: "Year 3 Candidate A" }, { id: 702, name: "Year 3 Candidate B" } ] },
+  ],
+  ballots: [],     // { studentId, positionId, encryptedChoice, receiptCode, castAt }
+  auditLog: [],    // { receiptCode, positionId, recordedAt } -- anonymous, no studentId/candidateId
+  loginAttempts: [],
+  // Demo override so you can show "polls closed" results without
+  // waiting for real 18:00 hrs. Toggle from the Election Board view.
+  forceClose: false,
+};
+
+// ---------- "Crypto" stand-ins (clearly labelled as demo-only) ----------
+function encryptChoice(candidateId) {
+  // Stand-in for Laravel's Crypt::encryptString (AES-256-CBC + HMAC).
+  // Demo-only obfuscation -- NOT cryptographically secure.
+  return btoa(`v1:${candidateId}:${Math.random().toString(36).slice(2, 8)}`);
+}
+function decryptChoice(token) {
+  const decoded = atob(token);
+  return parseInt(decoded.split(":")[1], 10);
+}
+function genReceiptCode() {
+  const part = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `${part()}-${part()}-${part()}`;
+}
+
+// ---------- App state ----------
+let view = "login";
+let loginStep = 1;
+let pendingReg = "";
+let session = null; // { studentId, fullName, faculty, year }
+let lastReceipts = [];
+let formError = "";
+
+const app = document.getElementById("app");
+
+function render() {
+  document.querySelectorAll("#subnav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  if (view === "login") return renderLogin();
+  if (view === "ballot") return renderBallot();
+  if (view === "receipt") return renderReceipt();
+  if (view === "verify") return renderVerify();
+  if (view === "admin") return renderAdmin();
+  if (view === "about") return renderAbout();
+}
+
+// ---------- LOGIN (Section 2.4.2 two-factor) ----------
+function renderLogin() {
+  formError = formError || "";
+  if (loginStep === 1) {
+    app.innerHTML = `
+      <div class="card">
+        <h2>Step 1 of 2 — Registration Number</h2>
+        <p class="lede">Enter your university registration number. This is "something you know" — the first authentication factor.</p>
+        <form id="regForm">
+          <div class="field">
+            <label>Registration Number</label>
+            <input type="text" id="regInput" placeholder="e.g. BUS-242-077/2022" value="${pendingReg}" required />
+            <p class="hint">Demo accounts: BUS-242-077/2022 · BUS-242-008/2023 · BUS-242-065/2023</p>
+          </div>
+          <button class="primary" type="submit">Continue</button>
+        </form>
+        ${formError ? `<div class="error-box">${formError}</div>` : ""}
+      </div>`;
+    document.getElementById("regForm").onsubmit = (e) => {
+      e.preventDefault();
+      const reg = document.getElementById("regInput").value.trim();
+      const student = DB.students.find(s => s.reg_number === reg);
+      logAttempt(reg, !!student && student.eligible, student ? null : "unknown_reg_number");
+      if (!student || !student.eligible) {
+        formError = "Registration number not recognised or not eligible to vote.";
+        render(); return;
+      }
+      pendingReg = reg;
+      formError = "";
+      loginStep = 2;
+      render();
+    };
+  } else {
+    const student = DB.students.find(s => s.reg_number === pendingReg);
+    app.innerHTML = `
+      <div class="card">
+        <h2>Step 2 of 2 — One-Time Voting Code</h2>
+        <p class="lede">Enter the OTP sent to your MMU email and printed slip. This is "something you have" — the second authentication factor.</p>
+        <form id="otpForm">
+          <div class="field">
+            <label>OTP (6 digits)</label>
+            <input type="text" id="otpInput" maxlength="6" inputmode="numeric" placeholder="••••••" required />
+            <p class="hint">Demo OTP for this account: <strong>${DB.votingCodes[student.id].code}</strong> (normally never shown on screen)</p>
+          </div>
+          <button class="primary" type="submit">Verify &amp; Continue</button>
+          <button type="button" class="secondary" id="backBtn" style="margin-left:8px;">Back</button>
+        </form>
+        ${formError ? `<div class="error-box">${formError}</div>` : ""}
+      </div>`;
+    document.getElementById("backBtn").onclick = () => { loginStep = 1; formError = ""; render(); };
+    document.getElementById("otpForm").onsubmit = (e) => {
+      e.preventDefault();
+      const otp = document.getElementById("otpInput").value.trim();
+      const code = DB.votingCodes[student.id];
+      if (code.used || code.code !== otp) {
+        logAttempt(pendingReg, false, "invalid_or_used_otp");
+        formError = code.used ? "This voting code has already been used." : "Invalid OTP.";
+        render(); return;
+      }
+      logAttempt(pendingReg, true, null);
+      session = { studentId: student.id, fullName: student.full_name, faculty: student.faculty, year: student.year };
+      formError = "";
+      loginStep = 1;
+      view = "ballot";
+      render();
+    };
+  }
+}
+
+function logAttempt(reg, success, reason) {
+  DB.loginAttempts.push({ reg, success, reason, time: new Date(), ip: "10.20.3.14 (campus subnet, simulated)" });
+}
+
+// ---------- BALLOT (Section 1.3 access control, voting module) ----------
+let selections = {};
+function renderBallot() {
+  const student = DB.students.find(s => s.id === session.studentId);
+  const visible = DB.positions.filter(p =>
+    p.scope === "university" ||
+    (p.scope === "faculty" && p.scopeValue === student.faculty) ||
+    (p.scope === "year" && p.scopeValue === student.year)
+  );
+  const votedPositionIds = DB.ballots.filter(b => b.studentId === student.id).map(b => b.positionId);
+  const remaining = visible.filter(p => !votedPositionIds.includes(p.id));
+
+  if (remaining.length === 0) {
+    app.innerHTML = `
+      <div class="card">
+        <h2>Welcome, ${student.full_name}</h2>
+        <p class="lede">${student.faculty} · Year ${student.year}</p>
+        <div class="info-box">You have already voted for every position available to you. Thank you for participating.</div>
+      </div>`;
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>Welcome, ${student.full_name}</h2>
+      <p class="lede">${student.faculty} · Year ${student.year} — select one candidate per position below. You will re-enter your OTP to confirm before your vote is submitted.</p>
+      <form id="ballotForm">
+        ${remaining.map(p => `
+          <fieldset class="position">
+            <legend>${p.title}</legend>
+            ${p.candidates.map(c => `
+              <label class="candidate-row">
+                <input type="radio" name="pos-${p.id}" value="${c.id}" ${selections[p.id] === c.id ? "checked" : ""} />
+                <span><strong>${c.name}</strong>${c.manifesto ? ` <span class="manifesto">— ${c.manifesto}</span>` : ""}</span>
+              </label>`).join("")}
+          </fieldset>`).join("")}
+        <div class="field">
+          <label>Re-enter your OTP to confirm</label>
+          <input type="text" id="confirmOtp" maxlength="6" inputmode="numeric" required />
+        </div>
+        <button class="primary" type="submit">Cast My Vote</button>
+      </form>
+      ${formError ? `<div class="error-box">${formError}</div>` : ""}
+    </div>`;
+
+  remaining.forEach(p => {
+    document.querySelectorAll(`input[name="pos-${p.id}"]`).forEach(input => {
+      input.onchange = () => { selections[p.id] = parseInt(input.value, 10); };
+    });
+  });
+
+  document.getElementById("ballotForm").onsubmit = (e) => {
+    e.preventDefault();
+    const chosen = remaining.filter(p => selections[p.id]);
+    if (chosen.length === 0) { formError = "Select at least one candidate before submitting."; render(); return; }
+
+    const otp = document.getElementById("confirmOtp").value.trim();
+    const code = DB.votingCodes[student.id];
+    if (code.used || code.code !== otp) {
+      formError = code.used ? "Your voting code has already been used." : "Invalid OTP. Vote not recorded.";
+      render(); return;
+    }
+    if (isPollsClosed()) { formError = "Voting has closed for the day (18:00 hrs cutoff)."; render(); return; }
+
+    const receipts = [];
+    const castAt = new Date();
+    chosen.forEach(p => {
+      const receiptCode = genReceiptCode();
+      DB.ballots.push({
+        studentId: student.id,
+        positionId: p.id,
+        encryptedChoice: encryptChoice(selections[p.id]),
+        receiptCode, castAt,
+      });
+      DB.auditLog.push({ receiptCode, positionId: p.id, recordedAt: castAt });
+      receipts.push({ positionTitle: p.title, receiptCode });
+    });
+    code.used = true; // OTP consumed only on successful submission
+
+    lastReceipts = receipts;
+    selections = {};
+    formError = "";
+    view = "receipt";
+    render();
+  };
+}
+
+// ---------- RECEIPT ----------
+function renderReceipt() {
+  app.innerHTML = `
+    <div class="card">
+      <h2>Your vote has been recorded</h2>
+      <p class="lede">Save these receipt codes. Use them later on the "Verify My Vote" page to confirm your vote was recorded — without revealing who you voted for.</p>
+      ${lastReceipts.map(r => `<div class="receipt-pill">${r.positionTitle}: <strong>${r.receiptCode}</strong></div>`).join("")}
+      <button class="secondary" id="doneBtn" style="margin-top:14px;">Return to start</button>
+    </div>`;
+  document.getElementById("doneBtn").onclick = () => { session = null; view = "login"; render(); };
+}
+
+// ---------- VERIFY (Section 2.4.4 public audit trail) ----------
+function renderVerify() {
+  app.innerHTML = `
+    <div class="card">
+      <h2>Verify My Vote</h2>
+      <p class="lede">Enter a receipt code to confirm it was recorded. This page never reveals which candidate was chosen.</p>
+      <form id="verifyForm">
+        <div class="field">
+          <label>Receipt Code</label>
+          <input type="text" id="verifyInput" placeholder="e.g. AB12-CD34-EF56" required />
+        </div>
+        <button class="primary" type="submit">Check</button>
+      </form>
+      <div id="verifyResult"></div>
+    </div>`;
+  document.getElementById("verifyForm").onsubmit = (e) => {
+    e.preventDefault();
+    const code = document.getElementById("verifyInput").value.trim().toUpperCase();
+    const entry = DB.auditLog.find(a => a.receiptCode === code);
+    const box = document.getElementById("verifyResult");
+    if (!entry) {
+      box.innerHTML = `<div class="error-box">No vote found for this receipt code.</div>`;
+      return;
+    }
+    const position = DB.positions.find(p => p.id === entry.positionId);
+    box.innerHTML = `<div class="info-box">
+        Position: <strong>${position.title}</strong><br/>
+        Recorded at: <strong>${entry.recordedAt.toLocaleString()}</strong><br/>
+        Status: <strong>Valid ✅</strong>
+      </div>`;
+  };
+}
+
+// ---------- ADMIN / ELECTION BOARD (Section 3.3.3 dashboard) ----------
+function isPollsClosed() {
+  return DB.forceClose || new Date().getHours() >= 18;
+}
+function renderAdmin() {
+  const totalEligible = DB.students.filter(s => s.eligible).length;
+  const votedIds = new Set(DB.ballots.map(b => b.studentId));
+  const totalVoted = votedIds.size;
+  const turnout = totalEligible ? ((totalVoted / totalEligible) * 100).toFixed(1) : 0;
+  const closed = isPollsClosed();
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>Election Board Dashboard</h2>
+      <p class="lede">Live turnout monitoring and results. Results are withheld until polls close at 18:00 hrs, per the proposal's tallying design.</p>
+      <div class="stat-row">
+        <div class="stat"><span class="num">${totalEligible}</span><span class="label">Eligible Students</span></div>
+        <div class="stat"><span class="num">${totalVoted}</span><span class="label">Have Voted</span></div>
+        <div class="stat"><span class="num">${turnout}%</span><span class="label">Turnout</span></div>
+      </div>
+      <button class="secondary" id="toggleClose">${closed ? "Demo: Reopen Polls" : "Demo: Force-Close Polls (simulate 18:00 hrs)"}</button>
+      ${closed ? renderResultsTable() : `<div class="info-box" style="margin-top:16px;">Results will appear here once polls close.</div>`}
+    </div>
+    <div class="card">
+      <h2 style="font-size:1.1rem;">Login Attempt Log <span class="lede" style="display:inline;font-size:0.8rem;">(IP / device monitoring, Section 2.4.2)</span></h2>
+      ${DB.loginAttempts.slice().reverse().slice(0, 8).map(a => `
+        <div class="audit-entry">
+          ${a.time.toLocaleTimeString()} — <code>${a.reg}</code> — ${a.success ? '<span style="color:var(--ok)">success</span>' : `<span style="color:var(--err)">failed (${a.reason})</span>`} — ${a.ip}
+        </div>`).join("") || `<p class="lede">No login attempts yet.</p>`}
+    </div>`;
+
+  document.getElementById("toggleClose").onclick = () => { DB.forceClose = !DB.forceClose; render(); };
+}
+
+function renderResultsTable() {
+  const rows = DB.positions.map(p => {
+    const ballotsForPos = DB.ballots.filter(b => b.positionId === p.id);
+    const counts = {};
+    p.candidates.forEach(c => counts[c.id] = 0);
+    ballotsForPos.forEach(b => {
+      const cid = decryptChoice(b.encryptedChoice);
+      if (counts[cid] !== undefined) counts[cid]++;
+    });
+    const maxVotes = Math.max(0, ...Object.values(counts));
+    const breakdown = p.candidates.map(c =>
+      `${c.name}: <span class="${counts[c.id] === maxVotes && maxVotes > 0 ? 'winner' : ''}">${counts[c.id]}</span>`
+    ).join(" &nbsp;|&nbsp; ");
+    return `<tr><td>${p.title}</td><td>${ballotsForPos.length}</td><td>${breakdown}</td></tr>`;
+  }).join("");
+
+  return `
+    <table class="results">
+      <thead><tr><th>Position</th><th>Total Votes</th><th>Breakdown</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="lede" style="margin-top:10px;">Ballots are decrypted only in-memory at tally time, one position at a time — never written back to storage in decrypted form.</p>`;
+}
+
+// ---------- ABOUT ----------
+function renderAbout() {
+  app.innerHTML = `
+    <div class="card">
+      <h2>How this demo maps to the proposal</h2>
+      <p class="lede">This is a self-contained simulation of the system described in Chapter 1 of the proposal. The full Laravel + React + MySQL implementation lives alongside this file in <code>/backend</code> and <code>/frontend</code> — this page demonstrates the same logic in plain JavaScript so it can be clicked through with no setup.</p>
+      <table class="results">
+        <thead><tr><th>Feature</th><th>Proposal section</th></tr></thead>
+        <tbody>
+          <tr><td>Two-factor authentication (ID + OTP)</td><td>1.3, 2.4.2</td></tr>
+          <tr><td>Single-use one-time voting code</td><td>1.3, 1.9</td></tr>
+          <tr><td>Encrypted ballot, decrypted only at tally</td><td>1.3, 1.9</td></tr>
+          <tr><td>Receipt code + anonymous audit log</td><td>2.4.4</td></tr>
+          <tr><td>Access control by faculty / year of study</td><td>1.3</td></tr>
+          <tr><td>Double-vote prevention</td><td>1.2 (Statement of the Problem)</td></tr>
+          <tr><td>18:00 hrs cutoff + automated tallying</td><td>1.9, 3.3.3</td></tr>
+          <tr><td>Login attempt / device monitoring</td><td>2.4.2</td></tr>
+        </tbody>
+      </table>
+      <div class="demo-note">This in-browser version uses Base64 as a stand-in for AES-256-CBC encryption and an in-memory array as a stand-in for MySQL — purely so the flow can run without a server. The real backend in <code>/backend</code> uses Laravel's actual <code>Crypt</code> facade and real MySQL migrations.</div>
+    </div>`;
+}
+
+// ---------- nav + clock ----------
+document.getElementById("subnav").addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON") {
+    view = e.target.dataset.view;
+    formError = "";
+    render();
+  }
+});
+function tickClock() {
+  document.getElementById("clockBox").textContent = new Date().toLocaleString("en-KE", { hour12: false }) + " · Election Day";
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+render();
+</script>
+</body>
+</html>
