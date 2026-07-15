@@ -30,22 +30,6 @@ mmu-voting-system/
 | Admin/election board dashboard (3.3.3) | `AdminController.php`, `frontend/.../AdminDashboard.jsx` |
 | Double-vote prevention | DB unique constraint `(student_id, position_id)` + app-level check |
 
-## Honest limitations of this prototype
-
-- **Not deployed.** This sandbox cannot run a live PHP/MySQL server, so the
-  Laravel code is real and runnable but untested against a live database here.
-  The `demo/` folder gives you something clickable right now using the same
-  logic in plain JavaScript.
-- **Mail/SMS dispatch is mocked.** `AdminController::issueVotingCodes` shows
-  where you'd call `Mail::to($student->email)->send(...)` — wire up an actual
-  Mailable once you have SMTP credentials.
-- **Admin auth is not implemented.** The election board routes (`/admin/*`)
-  have no auth guard yet — add Laravel Sanctum or a simple admin login before
-  any real deployment.
-- **No blockchain/advanced cryptography.** The proposal's "Ballot Cryptography"
-  is satisfied with Laravel's built-in AES-256-CBC (`Crypt` facade), which is
-  appropriate for a Ksh 17,000 budget system — flag this explicitly in your
-  report rather than overclaiming military-grade security.
 
 ## Running the backend (Laravel)
 
